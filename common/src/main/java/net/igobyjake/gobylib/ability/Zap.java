@@ -75,9 +75,9 @@ public final class Zap implements Ability {
                 SoundSource.PLAYERS, 0.3F, 1.9F);
     }
 
-    // The field holding the "recently hurt" cooldown is called damageCooldownTime from 26.3 (invulnerableTime before).
+    // The field holding the "recently hurt" cooldown (renamed damageCooldownTime in 26.3).
     private static void clearHitCooldown(LivingEntity entity) {
-        entity.damageCooldownTime = 0;
+        entity.invulnerableTime = 0;
     }
 
     public static final class Builder {
