@@ -16,19 +16,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Which abilities each mob effect carries.
+ * Which abilities each mob effect carries (e.g. a potion's), and lookups across effects and set bonuses.
  *
  * A mod registers its effect as usual (any MobEffect works, the library doesn't need its own class) and then binds
  * abilities to the effect's id, once, during mod setup:
  * <pre>
  *   Abilities.bind(DEEP_VISION_ID, Echolocation.builder().range(() -> MyConfig.range).build());
  * </pre>
- * An entity "has" an ability while it has one of the effects it's bound to, or while it wears a
- * {@link SetBonus} that gives one of those effects (the armor counts even when the effect icon is switched off,
- * and for mobs, which never get the effect itself). So a set bonus and a potion can be the same effect.
+ * An entity "has" an ability while it has one of the effects it's bound to, or while it wears a {@link SetBonus}
+ * with that ability (the set's own abilities, see {@link SetBonus.Builder#abilities}).
  *
- * Several effects may carry the same kind of ability (e.g. two mods' echolocation); {@link #find} returns the first
- * one it meets: effects the entity has first, then set bonuses in the order they were registered.
+ * Several effects or sets may carry the same kind of ability (e.g. two mods' echolocation); {@link #find} returns the
+ * first one it meets: effects the entity has first, then set bonuses in the order they were registered.
  */
 public final class Abilities {
     private static final Map<Identifier, List<Ability>> BINDINGS = new LinkedHashMap<>();
@@ -61,7 +60,7 @@ public final class Abilities {
         }
         for (SetBonus bonus : SetBonuses.all()) {
             if (bonus.isActive(entity)) {
-                A found = first(boundTo(bonus.effectId()), type);
+                A found = first(bonus.abilities(), type);
                 if (found != null) return found;
             }
         }

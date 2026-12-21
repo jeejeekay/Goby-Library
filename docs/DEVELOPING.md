@@ -27,27 +27,37 @@ When a fix touches `common/`, make it on every branch.
 ## Using it from a mod
 
 ### Depending on it
-The jar has to be on the compile classpath and installed at runtime. Ship it one of two ways:
-- **Bundled (recommended):** NeoForge `jarJar`, Fabric `include`. Players don't download anything extra. If several
-  mods bundle it, the loader loads only the newest copy, so everything is registered once.
-- **Separate download:** declare it as a required dependency (`neoforge.mods.toml` `[[dependencies]]` with `modId="gobylib"`,
-  `ordering="AFTER"`; `fabric.mod.json` `"depends": {"gobylib": ">=1.0.0"}`).
+Goby Lib is **not bundled** inside other mods. It is uploaded on its own, and mods list it as a required dependency,
+so players install it next to them (Modrinth and CurseForge show it as a required dependency and install it with the mod).
 
-For both, build the library's Maven repo (`./gradlew publish` in the library's loader folder) and add it as a repository:
-```groovy
-repositories { maven { url = file('../../goby-lib/neoforge/repo') } }   // wherever the library is checked out
-dependencies {
-    implementation "net.igobyjake.gobylib:gobylib-neoforge-mc26.3:1.0.0"           // NeoForge
-    jarJar("net.igobyjake.gobylib:gobylib-neoforge-mc26.3") { version { strictly "[1.0.0,2.0.0)"; prefer "1.0.0" } }
-}
-// Fabric: modImplementation / implementation (26.x) "net.igobyjake.gobylib:gobylib-fabric-mc26.3:1.0.0" and include(...)
-```
-For NeoForge, also add a `[[dependencies.<your mod>]]` entry for `gobylib`, type `required`, `ordering="AFTER"`, even when
-the library is bundled. That makes your mod start after the library.
+1. Declare it.
+   - NeoForge `neoforge.mods.toml`:
+     ```toml
+     [[dependencies.${mod_id}]]
+         modId="gobylib"
+         type="required"
+         versionRange="[1.0.0,2)"
+         ordering="AFTER"
+         side="BOTH"
+     ```
+   - Fabric `fabric.mod.json`: `"depends": { "gobylib": ">=1.0.0" }`.
+2. Compile against it, and have it at runtime in dev (runClient / GameTests). Build the library's Maven repo with
+   `./gradlew publish` in the library's loader folder, then:
+   ```groovy
+   repositories { maven { url = file('../../Goby-Library/neoforge/repo') } }   // wherever the library is checked out
+   dependencies {
+       implementation "net.igobyjake.gobylib:gobylib-neoforge-mc26.3:1.0.0"            // NeoForge
+       // Fabric 26.x: implementation "net.igobyjake.gobylib:gobylib-fabric-mc26.3:1.0.0"
+       // Fabric 1.21.11 (remapped): modImplementation "net.igobyjake.gobylib:gobylib-fabric-mc1.21.11:1.0.0"
+   }
+   ```
+   No `jarJar` / `include`.
+3. CI: check out `jeejeekay/Goby-Library` at the same branch name and run `./gradlew publish` in the loader
+   folder before building the mod, the same way the Rose Gold sister mods build Rose Gold Equipment first.
 
 ### Effects and abilities
-Your mod registers its own effects as usual (any `MobEffect`; a plain subclass with a colour is enough). Then, during
-setup, it binds abilities to the effect's id:
+A mod registers its own effects as usual (any `MobEffect`; a plain subclass with a colour is enough). If an effect
+should *do* something (e.g. a potion), the mod binds abilities to the effect's id during setup:
 ```java
 Abilities.bind(Identifier.fromNamespaceAndPath("deeprosegold", "deep_vision"),
         Echolocation.builder().range(() -> DrgConfig.echolocationRange).build());
@@ -61,21 +71,24 @@ Defaults match the Rose Gold sister mods. See each class's comment:
 - `BlastProtection.of(reduction)`.
 
 The library hooks the events once for every mod, so a mod using these abilities needs no event code of its own.
-An entity has an ability while it has a bound effect, or while it wears a set bonus that gives one.
+An entity has an ability while it has an effect it's bound to, or while it wears a set bonus that has it.
 
 Your own abilities: implement `Ability`, bind them the same way, and find them with `Abilities.find(entity, MyAbility.class)`.
 
 ### Set bonuses
+A set bonus has its own abilities, and a label effect that only shows the bonus in the inventory (the label does nothing
+by itself, so giving it by command gives no bonus):
 ```java
-SetBonus.builder(Identifier.fromNamespaceAndPath("deeprosegold", "deep_rosey"))
+SetBonus.builder(Identifier.fromNamespaceAndPath("deeprosegold", "deep_rosey"))   // the label effect
         .armor(ModTags.Items.ARMOR)                 // the 4 armor slots
         .mountArmor(ModTags.Items.MOUNT_ARMOR)      // optional
+        .abilities(echolocation, sonicCounter)      // what the set does
         .showEffect(() -> DrgConfig.setBonusEffect) // optional
         .register();
 ```
-Players wearing the set get the effect (infinite, no particles) and lose it when they take the set off. A potion's timed copy of
-the same effect is never removed. Mobs aren't given the effect, but their armor still gives the abilities. A mount in the
-mount armor has the bonus, and so does whoever rides it.
+Players wearing the set get the label (infinite, no particles) and lose it when they take the set off. Mobs aren't given
+the label, but their armor still gives the abilities. A mount in the mount armor has the bonus, and so does whoever rides it.
+A potion that does part of the same thing is its own effect, with the same ability objects bound to it.
 
 ### Pull-out shine
 No code. Run `tools/pullout_frames.py` on your item definitions. It makes 8 frame textures and models, and wraps the

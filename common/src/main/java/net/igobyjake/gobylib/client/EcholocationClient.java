@@ -65,7 +65,7 @@ public final class EcholocationClient {
         if (!SetBonuses.anyMountWith(Echolocation.class)) return null;
         double reach = 0;
         for (SetBonus bonus : SetBonuses.all()) {
-            Echolocation e = bonus.hasMountArmor() ? Abilities.first(Abilities.boundTo(bonus.effectId()), Echolocation.class) : null;
+            Echolocation e = bonus.hasMountArmor() ? Abilities.first(bonus.abilities(), Echolocation.class) : null;
             if (e != null) reach = Math.max(reach, e.mountShareRange());
         }
         if (reach <= 0) return null;

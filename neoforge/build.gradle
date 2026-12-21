@@ -99,8 +99,8 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
-// "gradlew publish" writes the library to neoforge/repo as a Maven repository, so other mods can depend on it
-// (and bundle it with jarJar) as net.igobyjake.gobylib:gobylib-neoforge-mc<version>:<mod version>.
+// "gradlew publish" writes the library to neoforge/repo as a Maven repository, so other mods can compile against it
+// as net.igobyjake.gobylib:gobylib-neoforge-mc<version>:<mod version>.
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
