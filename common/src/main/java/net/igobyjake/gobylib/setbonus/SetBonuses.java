@@ -40,7 +40,7 @@ public final class SetBonuses {
     public static <A extends Ability> A mountAbility(LivingEntity mount, Class<A> type) {
         for (SetBonus bonus : ALL) {
             if (bonus.wearsMountArmor(mount)) {
-                A found = Abilities.first(Abilities.boundTo(bonus.effectId()), type);
+                A found = Abilities.first(bonus.abilities(), type);
                 if (found != null) return found;
             }
         }
@@ -50,7 +50,7 @@ public final class SetBonuses {
     /** Does any set with mount armor carry this ability? Lets per-tick code skip mount checks entirely. */
     public static boolean anyMountWith(Class<? extends Ability> type) {
         for (SetBonus bonus : ALL) {
-            if (bonus.hasMountArmor() && Abilities.first(Abilities.boundTo(bonus.effectId()), type) != null) return true;
+            if (bonus.hasMountArmor() && Abilities.first(bonus.abilities(), type) != null) return true;
         }
         return false;
     }
