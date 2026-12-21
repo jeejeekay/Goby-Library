@@ -98,17 +98,17 @@ public final class GobyChecks {
     }
 
     /**
-     * A set bonus: the full set gives its effect and taking a piece off removes it (but not a potion's timed one);
-     * the armor alone gives the effect's abilities; mount armor gives the mount and its rider the bonus.
+     * A set bonus: the full set gives its label effect and taking a piece off removes it; the set's abilities come
+     * from the armor (not from the label effect); mount armor gives the mount and its rider the bonus.
      */
     public static void setBonus(GameTestHelper h) {
         Identifier id = vanilla("conduit_power");
         Holder<MobEffect> effect = effect("conduit_power");
-        Abilities.bind(id, new Marker());
         SetBonus bonus = SetBonus.builder(id)
                 .armor(stack -> stack.is(Items.GOLDEN_HELMET) || stack.is(Items.GOLDEN_CHESTPLATE)
                         || stack.is(Items.GOLDEN_LEGGINGS) || stack.is(Items.GOLDEN_BOOTS))
                 .mountArmor(stack -> stack.is(Items.GOLDEN_HORSE_ARMOR))
+                .abilities(new Marker())
                 .register();
         try {
             LivingEntity zombie = zombie(h, 6, 6);
@@ -116,17 +116,16 @@ public final class GobyChecks {
             zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE));
             zombie.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
             zombie.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS));
-            h.assertTrue(Abilities.has(zombie, Marker.class), "the full set should give the effect's abilities without the effect");
+            h.assertTrue(Abilities.has(zombie, Marker.class), "the full set should give its abilities");
             bonus.update(zombie);
-            h.assertTrue(zombie.hasEffect(effect), "the full set should give the effect");
+            h.assertTrue(zombie.hasEffect(effect), "the full set should give the label effect");
             zombie.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
             h.assertFalse(Abilities.has(zombie, Marker.class), "no full set, no ability");
             bonus.update(zombie);
-            h.assertFalse(zombie.hasEffect(effect), "the effect should go away without the full set");
+            h.assertFalse(zombie.hasEffect(effect), "the label effect should go away without the full set");
 
-            zombie.addEffect(new MobEffectInstance(effect, 600));   // like a potion
-            bonus.update(zombie);
-            h.assertTrue(zombie.hasEffect(effect), "taking the set off must not remove a potion's effect");
+            zombie.addEffect(new MobEffectInstance(effect, 600));
+            h.assertFalse(Abilities.has(zombie, Marker.class), "the label effect alone should give nothing");
             zombie.removeEffect(effect);
 
             LivingEntity horse = h.spawn(EntityType.HORSE, new BlockPos(6, 1, 6));
@@ -136,7 +135,7 @@ public final class GobyChecks {
             h.assertFalse(bonus.isActive(zombie), "no full set and not riding: no bonus");
             zombie.startRiding(horse);
             h.assertTrue(bonus.isActive(zombie), "riding an armored horse should give the rider the bonus");
-            h.assertTrue(Abilities.has(zombie, Marker.class), "the rider should have the effect's abilities");
+            h.assertTrue(Abilities.has(zombie, Marker.class), "the rider should have the set's abilities");
             horse.discard();
             zombie.discard();
         } finally {

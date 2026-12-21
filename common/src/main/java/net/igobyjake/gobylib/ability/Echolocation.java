@@ -10,7 +10,7 @@ import java.util.function.IntSupplier;
  *    you; each mob outlines (through walls) for a moment when the ring reaches it;
  *  - mobs making noise (moving while not sneaking, or using an item like a bow) keep glowing while they do.
  * Outlines are white when close (within fullGlow) and fade to grey at the edge of the range; far ones fade out faster.
- * A ridden horse or nautilus in mount armor whose set carries echolocation shares it with every player within
+ * A ridden horse or nautilus in mount armor whose set has echolocation shares it with every player within
  * mountShareRange, and keeps the heartbeat going all the time (mounts can't sneak).
  * Deep Rose Gold's "Deepsight" and "Deep Vision" use the defaults below.
  * <pre>

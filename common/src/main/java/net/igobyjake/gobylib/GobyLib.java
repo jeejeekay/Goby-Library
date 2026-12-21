@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
  * What's in it (each package has its own notes):
  *  - ability:  behaviours a mob effect can carry (echolocation, deflect, sonic counter, zap, blast protection).
  *              Mods register their own effects and bind abilities to them with Abilities.bind.
- *  - setbonus: armor sets that give an effect while worn (SetBonus.builder(...).register()), so a set bonus and
- *              a potion can be the very same effect.
+ *  - setbonus: armor sets with abilities of their own and a label effect shown while worn
+ *              (SetBonus.builder(...).register()).
  *  - shine:    client-only looks: the tool pull-out shine (item model property "gobylib:pullout") and the worn
  *              armor's animated shine layers and shifting tint (ArmorShine).
  *

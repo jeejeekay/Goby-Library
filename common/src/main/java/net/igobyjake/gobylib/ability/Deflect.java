@@ -46,7 +46,7 @@ public final class Deflect implements Ability {
         return new Builder();
     }
 
-    /** The quiet sound played (only to you) when you start sneaking with this ability, or null. */
+    /** The quiet sound played (only to you) when you start sneaking in a full set with this ability, or null. */
     public SoundEvent sneakCue() {
         return sneakCue;
     }
@@ -108,7 +108,7 @@ public final class Deflect implements Ability {
             return this;
         }
 
-        /** Played quietly, only for you, when you start sneaking with this ability (so you know the chance went up). */
+        /** Played quietly, only for you, when you start sneaking in a full set with this ability (so you know the chance went up). */
         public Builder sneakCue(SoundEvent sound) {
             this.sneakCue = sound;
             return this;

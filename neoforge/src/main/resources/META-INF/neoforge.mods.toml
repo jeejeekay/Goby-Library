@@ -2,14 +2,14 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/jeejeekay/goby-lib/issues"
+issueTrackerURL="https://github.com/jeejeekay/Goby-Library/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
-displayURL="https://github.com/jeejeekay/goby-lib"
+displayURL="https://github.com/jeejeekay/Goby-Library"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
