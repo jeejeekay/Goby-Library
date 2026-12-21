@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "gobylib-test",
+  "version": "1.0.0",
+  "name": "Goby Lib GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.igobyjake.gobylib.gametest.GobyGameTests"
+    ]
+  },
+  "depends": {
+    "gobylib": "*"
+  }
+}

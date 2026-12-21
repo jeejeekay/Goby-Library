@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "gobylib",
+  "version": "${version}",
+  "name": "Goby Lib",
+  "description": "Shared code for igobyjake's mods: effect abilities (echolocation, deflect, sonic counter, zap, blast protection), armor set bonuses and shine effects. Adds nothing on its own.",
+  "authors": [
+    "igobyjake"
+  ],
+  "contact": {
+    "sources": "https://github.com/jeejeekay/goby-lib",
+    "issues": "https://github.com/jeejeekay/goby-lib/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.igobyjake.gobylib.fabric.GobyLibFabric"
+    ],
+    "client": [
+      "net.igobyjake.gobylib.fabric.GobyLibFabricClient"
+    ]
+  },
+  "mixins": [
+    "gobylib.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "${minecraft_dep}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": [ "library" ]
+    }
+  }
+}

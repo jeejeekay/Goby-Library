@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "net.igobyjake.gobylib.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityMixin"
+  ],
+  "client": [
+    "EntityGlowMixin",
+    "EquipmentLayerRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

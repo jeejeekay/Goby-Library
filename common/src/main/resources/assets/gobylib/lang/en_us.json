@@ -1,0 +1,4 @@
+{
+  "death.attack.gobylib.zap": "%1$s was zapped while trying to hurt %2$s",
+  "death.attack.gobylib.zap.item": "%1$s was zapped by %3$s while trying to hurt %2$s"
+}
