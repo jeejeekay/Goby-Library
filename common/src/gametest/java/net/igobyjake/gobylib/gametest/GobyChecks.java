@@ -41,9 +41,14 @@ public final class GobyChecks {
         return BuiltInRegistries.MOB_EFFECT.get(vanilla(name)).orElseThrow();
     }
 
+    // Looked up by id: the EntityType constants differ between Minecraft versions.
+    private static EntityType<?> entity(String name) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(vanilla(name));
+    }
+
     /** A zombie that doesn't burn in daylight. */
     private static LivingEntity zombie(GameTestHelper h, int x, int z) {
-        LivingEntity zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(x, 1, z));
+        LivingEntity zombie = (LivingEntity) h.spawn(entity("zombie"), new BlockPos(x, 1, z));
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
         return zombie;
     }
@@ -128,7 +133,7 @@ public final class GobyChecks {
             h.assertFalse(Abilities.has(zombie, Marker.class), "the label effect alone should give nothing");
             zombie.removeEffect(effect);
 
-            LivingEntity horse = h.spawn(EntityType.HORSE, new BlockPos(6, 1, 6));
+            LivingEntity horse = (LivingEntity) h.spawn(entity("horse"), new BlockPos(6, 1, 6));
             h.assertFalse(bonus.isActive(horse), "a bare horse shouldn't have the bonus");
             horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.GOLDEN_HORSE_ARMOR));
             h.assertTrue(bonus.isActive(horse), "horse armor should give the horse the bonus");
