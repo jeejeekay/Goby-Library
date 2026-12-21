@@ -23,13 +23,6 @@ public class EquipmentLayerRendererMixin {
         return ArmorShine.texture(texture);
     }
 
-    // 26.3 only: armor with an enchantment glint is drawn with its own render type.
-    @ModifyArg(method = "renderLayers", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;armorCutoutNoCullGlint(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
-    private Identifier gobylib$shineFrameGlint(Identifier texture) {
-        return ArmorShine.texture(texture);
-    }
-
     @ModifyExpressionValue(method = "renderLayers", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;getColorForLayer(Lnet/minecraft/client/resources/model/EquipmentClientInfo$Layer;I)I"))
     private int gobylib$tint(int color, @Local(argsOnly = true) ItemStack stack) {
