@@ -8,8 +8,8 @@
     "igobyjake"
   ],
   "contact": {
-    "sources": "https://github.com/jeejeekay/goby-lib",
-    "issues": "https://github.com/jeejeekay/goby-lib/issues"
+    "sources": "https://github.com/jeejeekay/Goby-Library",
+    "issues": "https://github.com/jeejeekay/Goby-Library/issues"
   },
   "license": "MIT",
   "environment": "*",

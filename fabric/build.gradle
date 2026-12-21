@@ -65,8 +65,8 @@ java {
 	targetCompatibility = JavaVersion.toVersion(project.java_version)
 }
 
-// "gradlew publish" writes the library to fabric/repo as a Maven repository, so other mods can depend on it
-// (and bundle it with include) as net.igobyjake.gobylib:gobylib-fabric-mc<version>:<mod version>.
+// "gradlew publish" writes the library to fabric/repo as a Maven repository, so other mods can compile against it
+// as net.igobyjake.gobylib:gobylib-fabric-mc<version>:<mod version>.
 publishing {
 	publications {
 		create("mavenJava", MavenPublication) {

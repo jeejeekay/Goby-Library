@@ -1,5 +1,6 @@
 package net.igobyjake.gobylib.setbonus;
 
+import net.igobyjake.gobylib.ability.Ability;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -11,24 +12,28 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 /**
- * An armor set that gives an effect while worn. The set bonus IS that effect: whatever abilities are bound to the
- * effect (see {@link net.igobyjake.gobylib.ability.Abilities}) work while the set is worn, so a potion of the same
- * effect gives exactly the set bonus without the armor.
+ * An armor set with a bonus: the abilities it gives while worn, plus a label effect that shows the bonus in the
+ * inventory (the way the Rose Gold sister mods always worked).
  * <pre>
- *   SetBonus.builder(DEEPSIGHT_ID)
+ *   SetBonus.builder(DEEPSIGHT_ID)                     // the label effect (the mod registers it; it does nothing itself)
  *           .armor(MyTags.ARMOR)                       // every piece in this tag, in the four armor slots
  *           .mountArmor(MyTags.MOUNT_ARMOR)            // optional: horse/nautilus armor gives the mount and its rider the bonus
- *           .showEffect(() -> MyConfig.setBonusEffect) // optional: the effect icon can be switched off; the bonus still works
+ *           .abilities(echolocation, sonicCounter)     // what the set does
+ *           .showEffect(() -> MyConfig.setBonusEffect) // optional: the label can be switched off; the bonus still works
  *           .register();
  * </pre>
- * While a player wears the set they get the effect (infinite, no particles), so it shows in the inventory and HUD;
- * the library checks every player twice a second. Mobs aren't given the effect, but their armor still counts.
- * Taking the set off only removes the infinite effect it gave; a potion's timed effect is left alone.
+ * The abilities come from the armor, not from the label: mobs and mounts have the bonus too, and giving the label
+ * effect by command gives nothing. A potion that should do part of the same thing is a separate effect with those
+ * abilities bound to it ({@link net.igobyjake.gobylib.ability.Abilities#bind}).
+ * While a player wears the set they get the label (infinite, no particles); the library checks every player twice a
+ * second and takes it away again when the set comes off.
  */
 public final class SetBonus {
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -38,6 +43,7 @@ public final class SetBonus {
     private final EquipmentSlot[] slots;
     private final Predicate<ItemStack> mountArmor;
     private final BooleanSupplier showEffect;
+    private final List<Ability> abilities;
 
     private SetBonus(Builder b) {
         this.effectId = b.effectId;
@@ -45,15 +51,21 @@ public final class SetBonus {
         this.slots = b.slots;
         this.mountArmor = b.mountArmor;
         this.showEffect = b.showEffect;
+        this.abilities = List.copyOf(b.abilities);
     }
 
     public static Builder builder(Identifier effectId) {
         return new Builder(effectId);
     }
 
-    /** The effect this set gives (and whose abilities it has). */
+    /** The label effect shown while the set is worn. */
     public Identifier effectId() {
         return effectId;
+    }
+
+    /** What the set does while it's worn. */
+    public List<Ability> abilities() {
+        return abilities;
     }
 
     /** Every armor slot holds a piece of the set. */
@@ -80,7 +92,7 @@ public final class SetBonus {
                 || (mountArmor != null && entity.getVehicle() instanceof LivingEntity mount && wearsMountArmor(mount));
     }
 
-    /** Gives the effect while the set is worn, and takes it away when it isn't. The library calls this for players. */
+    /** Gives the label effect while the set is worn, and takes it away when it isn't. The library calls this for players. */
     public void update(LivingEntity entity) {
         Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null);
         if (effect == null) return;
@@ -89,7 +101,7 @@ public final class SetBonus {
         if (wearing && current == null) {
             // Infinite, ambient, no particles, icon shown in the inventory and HUD.
             entity.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
-        } else if (!wearing && current != null && current.isInfiniteDuration() && current.isAmbient()) {
+        } else if (!wearing && current != null) {
             entity.removeEffect(effect);
         }
     }
@@ -100,6 +112,7 @@ public final class SetBonus {
         private EquipmentSlot[] slots = ARMOR_SLOTS;
         private Predicate<ItemStack> mountArmor;
         private BooleanSupplier showEffect = () -> true;
+        private final List<Ability> abilities = new ArrayList<>();
 
         private Builder(Identifier effectId) {
             this.effectId = Objects.requireNonNull(effectId);
@@ -131,7 +144,13 @@ public final class SetBonus {
             return this;
         }
 
-        /** Whether players get the effect icon (e.g. a setting). The bonus works either way. */
+        /** What the set does while worn (adds to any given before). */
+        public Builder abilities(Ability... abilities) {
+            this.abilities.addAll(List.of(abilities));
+            return this;
+        }
+
+        /** Whether players get the label effect (e.g. a setting). The bonus works either way. */
         public Builder showEffect(BooleanSupplier show) {
             this.showEffect = show;
             return this;

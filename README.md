@@ -1,7 +1,7 @@
 # Goby Lib
 
 Shared code for igobyjake's mods (Wither, Deep and Creaking Rose Gold Equipment, Neopian Omelettes and more).
-**It adds nothing to the game by itself.** Install it when a mod asks for it.
+**It adds nothing to the game by itself.** Install it when a mod needs it (it is a separate download, listed as a required dependency).
 
 Anyone is welcome to build on it. It provides:
 
@@ -11,7 +11,7 @@ Anyone is welcome to build on it. It provides:
   - **Sonic counter:** a chance to answer a hit with a small warden sonic boom.
   - **Zap:** a chance to shock a melee attacker. The shock ignores armor.
   - **Blast protection:** explosions do less damage.
-- **Set bonuses.** An armor set (and optionally horse or nautilus armor) can give an effect while it is worn. The set bonus and a potion can be the same effect.
+- **Set bonuses.** An armor set (and optionally horse or nautilus armor) has abilities while it is worn, with an effect shown in the inventory as its label.
 - **Shine effects (client):**
   - The tool pull-out shine is an item model property, `gobylib:pullout`, that you use in JSON with no code.
   - Worn armor can have animated shine layers and a slowly shifting tint (`ArmorShine`).
